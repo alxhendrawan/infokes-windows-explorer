@@ -1,0 +1,29 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum EntryType {
+  FOLDER
+  FILE
+}
+
+model Entry {
+  id        String   @id @default(uuid())
+  name      String
+  type      EntryType @default(FOLDER)
+
+  parentId  String?
+  parent    Entry?   @relation("FolderHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+
+  children  Entry[]  @relation("FolderHierarchy")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([parentId])
+}
